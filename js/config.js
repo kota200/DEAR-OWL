@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  appVersion: "20260826-staged-pairwise",
+  appVersion: "20261203_ver",
   datasetCatalogUrl: "./config/datasets.json",
   externalDataBaseUrl: "/RNADB/Download/files/",
   defaultPageSize: 100,
