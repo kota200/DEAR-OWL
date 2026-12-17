@@ -166,14 +166,19 @@ export async function addGroupedTpmAndAnnotations(result, bundle, onProgress, co
 }
 
 function renderSummaryCards(container, result) {
+  const execSec = Number(result.summary.execution_time_seconds || 0);
+  const execLabel = execSec < 1
+    ? `${(execSec * 1000).toFixed(1)} ms (${execSec.toFixed(3)} sec)`
+    : `${execSec.toFixed(1)} sec`;
+
   const cards = [
     ["Input genes", result.summary.input_genes || "NA"],
     ["Groups", result.groups.length],
     ["Pairwise contrasts", result.contrasts.length],
     ["Global LRT", result.globalResult ? "Run" : "Not run"],
-    ["Engine", result.engine === "javascript" ? "Ultrafast Z-test" : "DESeq2"],
+    ["Engine", result.engine === "javascript" ? "Pairwise Z-test" : "DESeq2"],
     ["Samples", result.groups.reduce((sum, group) => sum + group.samples.length, 0)],
-    ["Analysis time", `${Number(result.summary.execution_time_seconds || 0).toFixed(1)} sec`]
+    ["Analysis time", execLabel]
   ];
 
   container.replaceChildren();
