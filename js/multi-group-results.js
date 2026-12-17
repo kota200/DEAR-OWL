@@ -1241,7 +1241,91 @@ function renderDownloads(container, result, context, parameters, plots, analysis
   }, null, 2), "json", "application/json;charset=utf-8", "analysis_parameters");
   addButton("Analysis log", () => analysisLog || "No analysis log was captured.\n", "txt", "text/plain;charset=utf-8", "analysis_log");
 
+  if (result.engine === "deseq2") {
+    addButton(
+    "DESeq2 R script (.R)",
+    () => buildMultiGroupDeseq2RScript(result, parameters),
+    "R",
+    "text/plain;charset=utf-8",
+    "deseq2_script"
+    );
+  }
   container.append(bomLabel, grid);
+  if (result.contrasts.length > 0) {
+    const enrichHeading = document.createElement("h4");
+    enrichHeading.textContent = "Export DEG list for enrichment analysis";
+    const controls = document.createElement("div");
+    controls.className = "venn-controls";
+    const contrastSelect = document.createElement("select");
+    for (const contrast of result.contrasts) {
+      contrastSelect.append(option(contrast.label, contrast.id));
+    }
+    const subsetSelect = document.createElement("select");
+    for (const [val, lbl] of [
+      ["sig", "All DEGs (Up + Down)"],
+      ["Up", "Up-regulated only"],
+      ["Down", "Down-regulated only"]
+    ]) {
+      subsetSelect.append(option(lbl, val));
+    }
+    const statusMsg = document.createElement("span");
+    statusMsg.className = "muted";
+    const getGenes = () => {
+      const target = result.contrasts.find((c) => c.id === contrastSelect.value) || result.contrasts[0];
+      const mode = subsetSelect.value;
+      return target.rows
+      .filter((r) => (mode === "sig" ? r.direction === "Up" || r.direction === "Down" : r.direction === mode))
+      .map((r) => r.gene_id)
+      .filter(Boolean);
+    };
+    controls.append(contrastSelect, subsetSelect);
+    const toolGrid = document.createElement("div");
+    toolGrid.className = "download-grid";
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.textContent = "Copy DEG IDs";
+    copyBtn.addEventListener("click", async () => {
+    const genes = getGenes();
+    if (!genes.length) {
+      statusMsg.textContent = "No DEGs found for this selection.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(genes.join(String.fromCharCode(10)));
+      statusMsg.textContent = "Copied " + genes.length.toLocaleString() + " gene IDs to clipboard.";
+    } catch {
+      statusMsg.textContent = "Clipboard copy failed. Please check browser permissions.";
+    }
+    });
+    toolGrid.append(copyBtn);
+    const externalTools = [
+      ["Copy & open g:Profiler", "https://biit.cs.ut.ee/gprofiler/gost"],
+      ["Copy & open Enrichr", "https://maayanlab.cloud/Enrichr/"],
+      ["Copy & open WebGestalt", "https://www.webgestalt.org/"],
+      ["Copy & open STRING", "https://string-db.org/"]
+     ];
+    for (const [label, url] of externalTools) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.addEventListener("click", async () => {
+      const genes = getGenes();
+      if (!genes.length) {
+        statusMsg.textContent = "No DEGs found for this selection.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(genes.join(String.fromCharCode(10)));
+        statusMsg.textContent = "Copied " + genes.length.toLocaleString() + " gene IDs. Paste them into the opened tool.";
+      } catch {
+        statusMsg.textContent = "Opened tool (clipboard copy was blocked by the browser).";
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+      });
+      toolGrid.append(btn);
+    }
+    container.append(enrichHeading, controls, toolGrid, statusMsg);
+  }
 }
 
 export function renderMultiGroupResults({
