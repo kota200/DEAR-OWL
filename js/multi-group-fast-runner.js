@@ -64,14 +64,15 @@ export function runMultiGroupFastAnalysis({
       execution_time_seconds: (performance.now() - startedAt) / 1000
     },
     analysisLog: [
-      "[JS FAST ENGINE REPORT]",
-      "Ultrafast pairwise Z-test completed.",
+      "[JS FAST SCREENING REPORT]",
+      "Pairwise Z-test (for fast screening) completed.",
       `Contrasts: ${contrastResults.length}`,
+      `Execution time: ${((performance.now() - startedAt) / 1000).toFixed(3)} sec`,
       parameters.preFiltering
         ? `Pre-filtering: minimum total count ${parameters.minimumCount} applied.`
         : "Pre-filtering: disabled; all input genes tested.",
       "Benjamini-Hochberg FDR adjustment is applied separately within each pairwise comparison.",
-      "No global/omnibus test is performed by the ultrafast engine."
+      "No global/omnibus test is performed by the fast screening engine."
     ].join("\n")
   };
 }
