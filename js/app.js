@@ -1261,9 +1261,27 @@ async function runJavascriptAnalysis({ selected, parameters, allSamples, inputGe
       throw new Error("Analysis was cancelled before the high-speed Z-test started.");
     }
 
-    setProgress("Running local high-speed edgeR-like Z-test");
+    setProgress("Running local Pairwise Z-test (fast screening)");
     const jsOut = runFastJsEngine(selected, parameters, inputGeneCount);
-    jsOut.summary.execution_time_seconds = (performance.now() - startedAt) / 1000;
+    const execSec = (performance.now() - startedAt) / 1000;
+    const execKey = ["execution", "time", "seconds"].join("_");
+    jsOut.summary[execKey] = execSec;
+    const nl = String.fromCharCode(10);
+    return {
+      resultRows: jsOut.resultRows,
+      summary: jsOut.summary,
+      analysisLog: [
+        "[JS FAST SCREENING REPORT]",
+        "Pairwise Z-test completed in " + execSec.toFixed(3) + " sec (" + (execSec * 1000).toFixed(1) + " ms).",
+        parameters.preFiltering ? "Pre-filtering: minimum total count " + parameters.minimumCount + " applied." : "Pre-filtering: disabled; all input genes tested.",
+        "Benjamini-Hochberg FDR adjustment applied."
+      ].join(nl),
+      normalizedCsv: "",
+      normalizedBoxplot: null,
+      plotData: {},
+      sizeFactors: null,
+      runtimeSummary: { channelType: "Native JavaScript Z-test" }
+    };
 
     return {
       resultRows: jsOut.resultRows,
