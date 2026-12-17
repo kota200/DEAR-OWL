@@ -155,8 +155,8 @@
           <p>Wald results are used for the selected pairwise questions, such as B vs A or C vs B. These tables provide log2 fold change, Up/Down direction, and MA/volcano plots. Benjamini-Hochberg adjustment is performed separately within each pairwise comparison.</p>
         </div>
         <div>
-          <h3>High-speed Pairwise Z-test</h3>
-          <p>High-speed pairwise Z-test performs independent pairwise comparisons using library-size-normalized log2 CPM values. No global or omnibus test is performed. Multiple-testing correction is always Benjamini-Hochberg FDR; there is no Correction mode selector.</p>
+          <h3>Pairwise Z-test (for fast screening)</h3>
+          <p>Pairwise Z-test (for fast screening) performs independent pairwise comparisons using library-size-normalized log2 CPM values. No global or omnibus test is performed. Multiple-testing correction is always Benjamini-Hochberg FDR; there is no Correction mode selector.</p>
         </div>
         <div>
           <h3>Overlap Views</h3>
@@ -173,7 +173,7 @@
       <div class="manual-two-column">
         <div>
           <h3>Choose the Method in Step 7</h3>
-          <p><strong>Run DEG analysis R/DESeq2 (standard)</strong> runs the existing R/DESeq2 analysis and is recommended for formal analysis. <strong>Run DEG analysis High speed pairwise Z-test (ultrafast)</strong> runs the rapid pairwise Z-test.</p>
+          <p><strong>Run DEG analysis R/DESeq2 (standard)</strong> runs the existing R/DESeq2 analysis and is recommended for formal analysis. <strong>Run DEG analysis Pairwise Z-test (for fast screening)</strong> runs the rapid pairwise Z-test.</p>
         </div>
         <div>
           <h3>Thresholds</h3>
@@ -185,7 +185,7 @@
         </div>
         <div>
           <h3>DESeq2 Options (DESeq2 only)</h3>
-          <p>The default size-factor estimation is <strong>ratio</strong>. For sparse GExA-style matrices, <strong>poscounts</strong> may help if DESeq2 reports normalization problems. All parameters labeled <strong>(DESeq2 only)</strong> are ignored by the High speed pairwise Z-test.</p>
+          <p>The default size-factor estimation is <strong>ratio</strong>. For sparse GExA-style matrices, <strong>poscounts</strong> may help if DESeq2 reports normalization problems. All parameters labeled <strong>(DESeq2 only)</strong> are ignored by the Pairwise Z-test (for fast screening).</p>
         </div>
       </div>
       <h3 class="manual-subhead">Recommended First Run</h3>
@@ -231,7 +231,7 @@
           <p>This setting applies to two-group DESeq2 runs. In multi-group DESeq2 mode, the app automatically uses LRT for the global test and Wald results for the selected pairwise contrasts.</p>
         </div>
       </div>
-      <p class="manual-note">If you are uncertain, start with the default settings. Parameters labeled <strong>(DESeq2 only)</strong> remain visible in Step 5 but do not affect High speed pairwise Z-test results.</p>
+      <p class="manual-note">If you are uncertain, start with the default settings. Parameters labeled <strong>(DESeq2 only)</strong> remain visible in Step 5 but do not affect Pairwise Z-test (for fast screening) results.</p>
     </section>
 
     <section id="results" class="step-card">
