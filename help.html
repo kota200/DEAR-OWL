@@ -70,7 +70,7 @@
         <li><strong>Comparable conditions</strong>: As a rule, compare samples within the same BioProject. The main difference between groups should be the treatment or condition of interest.</li>
         <li><strong>Browser resources</strong>: The analysis runs locally in the browser. Large datasets may require more time and memory.</li>
       </ul>
-      <p class="manual-note">DESeq2 uses raw integer counts for statistical testing. TPM values may be shown as expression context, but they are not used for differential expression testing.</p>
+      <p class="manual-note">DEAR-OWL is designed exclusively for <strong>bulk RNA-seq raw integer count matrices</strong>. Pre-normalized values (such as TPM, FPKM, or CPM), microarray intensities, and sparse single-cell RNA-seq (scRNA-seq) matrices are not supported for statistical testing because DESeq2's negative binomial model requires raw integer counts. TPM values may be shown only as expression context.</p>
     </section>
 
     <section id="page-layout" class="step-card">
