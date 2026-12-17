@@ -173,7 +173,7 @@
       <div class="manual-two-column">
         <div>
           <h3>Choose the Method in Step 7</h3>
-          <p><strong>Run DEG analysis DESeq2 (standard)</strong> runs the existing R/DESeq2 analysis and is recommended for formal analysis. <strong>Run DEG analysis Pairwise Z-test (for fast screening)</strong> runs the rapid pairwise Z-test.</p>
+          <p><strong>Run DEG analysis DESeq2 (standard)</strong> runs the R/Bioconductor DESeq2 pipeline and is recommended for formal inferential analysis. <strong>Run DEG analysis Pairwise Z-test (for fast screening)</strong> runs an approximate log2CPM-based Gaussian Z-test (with pooled variance floored at 0.01) for rapid exploratory screening; confirm candidate DEGs with DESeq2 before formal reporting.</p>
         </div>
         <div>
           <h3>Thresholds</h3>
