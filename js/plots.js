@@ -349,13 +349,18 @@ function scatterSvg({
 
 function matrixSvg(rows, title, valuePrefix = "") {
   const samples = rows.map((row) => row.sample);
-  const size = Math.max(420, Math.min(860, samples.length * 24 + 160));
-  const margin = 120;
-  const cellSize = Math.max(8, Math.min(28, (size - margin - 30) / Math.max(samples.length, 1)));
-  const width = margin + cellSize * samples.length + 30;
-  const height = margin + cellSize * samples.length + 52;
+  const maxLabelLen = Math.max(8, ...samples.map((s) => String(s || "").length));
+  const estTextWidth = Math.min(220, maxLabelLen * 6.8);
+  const leftMargin = Math.max(120, Math.ceil(estTextWidth) + 28);
+  const topMargin = Math.max(130, Math.ceil(estTextWidth * 0.72) + 52);
+  const rightMargin = Math.max(48, Math.ceil(estTextWidth * 0.72) + 24);
+  const bottomMargin = 32;
+  const gridTarget = Math.max(300, Math.min(720, samples.length * 24));
+  const cellSize = Math.max(8, Math.min(28, gridTarget / Math.max(samples.length, 1)));
+  const labelFontSize = Math.max(7, Math.min(12, Math.floor(cellSize * 0.72)));
+  const width = leftMargin + cellSize * samples.length + rightMargin;
+  const height = topMargin + cellSize * samples.length + bottomMargin;
   const values = [];
-
   for (const row of rows) {
     for (const sample of samples) {
       const value = number(row[sample]);
@@ -364,57 +369,55 @@ function matrixSvg(rows, title, valuePrefix = "") {
       }
     }
   }
-
   const [min, max] = extent(values);
   const color = (value) => {
-    const t = max === min ? 0.5 : (value - min) / (max - min);
-    const r = Math.round(245 - t * 180);
-    const g = Math.round(247 - t * 95);
-    const b = Math.round(250 - t * 55);
-    return `rgb(${r},${g},${b})`;
+  const t = max === min ? 0.5 : (value - min) / (max - min);
+  const r = Math.round(245 - t * 180);
+  const g = Math.round(247 - t * 95);
+  const b = Math.round(250 - t * 55);
+  return "rgb(" + r + "," + g + "," + b + ")";
   };
-
   const svg = svgEl("svg", {
-    viewBox: `0 0 ${width} ${height}`,
+    viewBox: "0 0 " + width + " " + height,
     role: "img",
     "aria-label": title
   });
-
   const titleText = svgEl("text", {
     x: 18,
-    y: 24,
+    y: 26,
     class: "plot-title-svg"
   });
   titleText.textContent = title;
   svg.append(titleText);
-
   samples.forEach((sample, index) => {
+    const cx = leftMargin + index * cellSize + cellSize * 0.65;
+    const cy = topMargin - 8;
     const xText = svgEl("text", {
-      x: margin + index * cellSize + cellSize / 2,
-      y: margin - 8,
-      transform: `rotate(-45 ${margin + index * cellSize + cellSize / 2} ${margin - 8})`,
-      "text-anchor": "end",
+      x: cx,
+      y: cy,
+      transform: "rotate(-45 " + cx + " " + cy + ")",
+      "text-anchor": "start",
+      "font-size": labelFontSize,
       class: "heatmap-label"
     });
     xText.textContent = sample;
     svg.append(xText);
-
     const yText = svgEl("text", {
-      x: margin - 8,
-      y: margin + index * cellSize + cellSize * 0.7,
+      x: leftMargin - 8,
+      y: topMargin + index * cellSize + cellSize * 0.7,
       "text-anchor": "end",
+      "font-size": labelFontSize,
       class: "heatmap-label"
     });
     yText.textContent = sample;
     svg.append(yText);
   });
-
   rows.forEach((row, rowIndex) => {
     samples.forEach((sample, columnIndex) => {
       const value = number(row[sample]);
       const rect = svgEl("rect", {
-        x: margin + columnIndex * cellSize,
-        y: margin + rowIndex * cellSize,
+        x: leftMargin + columnIndex * cellSize,
+        y: topMargin + rowIndex * cellSize,
         width: cellSize,
         height: cellSize,
         fill: value == null ? "#f1f3f5" : color(value),
@@ -422,12 +425,11 @@ function matrixSvg(rows, title, valuePrefix = "") {
         "stroke-width": 1
       });
       const tooltip = svgEl("title");
-      tooltip.textContent = `${row.sample} x ${sample}: ${valuePrefix}${value ?? "NA"}`;
+      tooltip.textContent = row.sample + " x " + sample + ": " + valuePrefix + (value ?? "NA");
       rect.append(tooltip);
       svg.append(rect);
     });
   });
-
   return { svg, data: rows };
 }
 
