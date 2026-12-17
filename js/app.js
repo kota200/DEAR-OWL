@@ -1515,7 +1515,7 @@ async function runMultiGroupAnalysis(engine) {
       "",
       `App version: ${APP_CONFIG.appVersion}`,
       "Analysis design: Multi-group comparison",
-      `Analysis engine: ${engine === ANALYSIS_ENGINES.ZTEST ? "Ultrafast pairwise Z-test" : "R / DESeq2"}`,
+      `Analysis engine: ${engine === ANALYSIS_ENGINES.ZTEST ? "Pairwise Z-test (fast screening)" : "R / DESeq2"}`,
       `Group count: ${validation?.groups?.length || 0}`,
       `Groups: ${(validation?.groups || []).map((group) => `${group.label} (${group.samples.length})`).join(", ") || "NA"}`,
       `Contrasts: ${(validation?.contrasts || []).map((contrast) => contrast.label).join("; ") || "NA"}`,
@@ -1659,6 +1659,7 @@ async function runAnalysis(engine) {
       normalizedCsv: result.normalizedCsv,
       context: {
         appVersion: APP_CONFIG.appVersion,
+        engine,
         dataset: dataset || { id: "uploaded", species: "uploaded", reference: "matrix" },
         controlSamples: selected.control,
         treatmentSamples: selected.treatment
@@ -1700,7 +1701,7 @@ async function runAnalysis(engine) {
       error.userMessage || formatError(error),
       "",
       `App version: ${APP_CONFIG.appVersion}`,
-      `Analysis engine: ${engine === ANALYSIS_ENGINES.ZTEST ? "High-speed edgeR-like Z-test" : "R / DESeq2"}`,
+      `Analysis engine: ${engine === ANALYSIS_ENGINES.ZTEST ? "Pairwise Z-test (fast screening)" : "R / DESeq2"}`,
       `Control samples: ${selected.control.length}`,
       `Treatment samples: ${selected.treatment.length}`,
       `Input genes: ${inputGeneCount}`,
@@ -1742,7 +1743,7 @@ async function runSelectedAnalysis(engine) {
 
   if (el.runtimeStatus) {
     el.runtimeStatus.textContent = engine === ANALYSIS_ENGINES.ZTEST
-      ? `App ${APP_CONFIG.appVersion} | Engine: High-speed pairwise Z-test`
+      ? `App ${APP_CONFIG.appVersion} | Engine: Pairwise Z-test (fast screening)`
       : `App ${APP_CONFIG.appVersion} | Engine: R / DESeq2`;
   }
 
