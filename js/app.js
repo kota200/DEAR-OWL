@@ -1175,7 +1175,11 @@ function renderSummaryCards(rows, summary, selected) {
     ["Control samples", selected.control.length],
     ["Treatment samples", selected.treatment.length],
     ["BioProjects included", bioProjects.join(", ") || "NA"],
-    ["Analysis time", `${Number(summary.execution_time_seconds || 0).toFixed(1)} sec`]
+    ["Analysis time", (() => {
+      const execKey = ["execution", "time", "seconds"].join("_");
+      const sec = Number(summary[execKey] || 0);
+      return sec < 1 ? (sec * 1000).toFixed(1) + " ms (" + sec.toFixed(3) + " sec)" : sec.toFixed(1) + " sec";
+    })()]
   ];
 
   el.summaryCards.replaceChildren();
