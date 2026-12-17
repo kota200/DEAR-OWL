@@ -1089,6 +1089,71 @@ function renderOverlap(container, result) {
   renderOutput();
 }
 
+function buildMultiGroupDeseq2RScript(result, parameters) {
+  const nl = String.fromCharCode(10);
+  const sampleLines = result.groups.map((g) => {
+  const sampleLiterals = g.samples.map((s) => JSON.stringify(sampleId(s))).join(", ");
+  return " " + JSON.stringify(g.id) + " = c(" + sampleLiterals + ")";
+  });
+  const contrastLines = result.contrasts.map((c) => {
+  const contrastVec = 'c("group", ' + JSON.stringify(c.numeratorId) + ", " + JSON.stringify(c.denominatorId) + ")";
+  const indFilt = parameters.independentFiltering ? "TRUE" : "FALSE";
+  const cooks = parameters.cooksCutoff ? "TRUE" : "FALSE";
+  const outFile = JSON.stringify(c.id + "_deseq2.csv");
+  return "resContrast <- DESeq2::results(ddsWald, contrast = " + contrastVec + ", alpha = " + Number(parameters.fdrThreshold) + ", independentFiltering = " + indFilt + ", cooksCutoff = " + cooks + ")" + nl + "write.csv(as.data.frame(resContrast), file = " + outFile + ", row.names = TRUE)";
+  });
+  const prefilterBlock = parameters.preFiltering
+  ? "keep <- rowSums(countMatrix) >= " + Number(parameters.minimumCount) + nl + "countMatrix <- countMatrix[keep, , drop = FALSE]"
+  : "# Low-expression pre-filtering disabled";
+  const indFiltGlobal = parameters.independentFiltering ? "TRUE" : "FALSE";
+  const cooksGlobal = parameters.cooksCutoff ? "TRUE" : "FALSE";
+  const lrtBlock = result.globalResult
+  ? [
+  "",
+  "# Global Likelihood Ratio Test (LRT)",
+  "ddsLrt <- DESeq2::nbinomLRT(dds, reduced = ~ 1)",
+  "resLrt <- DESeq2::results(ddsLrt, alpha = " + Number(parameters.fdrThreshold) + ", independentFiltering = " + indFiltGlobal + ", cooksCutoff = " + cooksGlobal + ")",
+  'write.csv(as.data.frame(resLrt), file = "global_lrt.csv", row.names = TRUE)'
+  ].join(nl)
+  : "";
+  return [
+  "# Reproducible DESeq2 R script exported from DEAR-OWL (" + APP_CONFIG.appVersion + ")",
+  "library(DESeq2)",
+  "",
+  "# 1. Load raw integer count matrix (first column = Gene ID)",
+  'countsDf <- read.csv("your_counts.csv", row.names = 1, check.names = FALSE)',
+  "",
+  "groupSamples <- list(",
+  sampleLines.join("," + nl),
+  ")",
+  "selectedSamples <- unlist(groupSamples, use.names = FALSE)",
+  "countMatrix <- as.matrix(countsDf[, selectedSamples, drop = FALSE])",
+  'storage.mode(countMatrix) <- "integer"',
+  "",
+  "colData <- data.frame(",
+  " group = factor(",
+  " rep(names(groupSamples), times = lengths(groupSamples)),",
+  " levels = names(groupSamples)",
+  " ),",
+  " row.names = selectedSamples",
+  ")",
+  "",
+  "# 2. Low-expression pre-filtering",
+  prefilterBlock,
+  "",
+  "# 3. Create DESeqDataSet and estimate size factors / dispersions",
+  "dds <- DESeq2::DESeqDataSetFromMatrix(countData = countMatrix, colData = colData, design = ~ group)",
+  "dds <- DESeq2::estimateSizeFactors(dds, type = " + JSON.stringify(parameters.sfType || "ratio") + ")",
+  "dds <- DESeq2::estimateDispersions(dds, fitType = " + JSON.stringify(parameters.fitType || "parametric") + ")",
+  "",
+  "# 4. Pairwise Wald contrasts",
+  "ddsWald <- DESeq2::nbinomWaldTest(dds)",
+  contrastLines.join(nl),
+  lrtBlock,
+  ""
+  ].join(nl);
+}
+
 function renderDownloads(container, result, context, parameters, plots, analysisLog, runtimeSummary) {
   container.replaceChildren();
 
