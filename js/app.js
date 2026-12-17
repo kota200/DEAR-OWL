@@ -1339,11 +1339,11 @@ async function runMultiGroupJavascriptAnalysis({
 
   try {
     if (state.cancelled) {
-      throw new Error("Analysis was cancelled before the ultrafast multi-group test started.");
+      throw new Error("Analysis was cancelled before the multi-group Pairwise Z-test started.");
     }
 
     const { geneNames, vectorsMap } = getTargetMatrixDataForJS(allSamples);
-    setProgress("Running ultrafast pairwise Z-tests");
+    setProgress("Running Pairwise Z-tests (fast screening)");
     const result = runMultiGroupFastAnalysis({
       geneNames,
       vectorsMap,
