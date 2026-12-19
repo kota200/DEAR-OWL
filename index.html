@@ -108,7 +108,10 @@
       <div id="uploadPanel" class="data-panel" hidden>
         <label for="countFile">Count matrix CSV / TSV / TXT / gzip</label>
         <p class="upload-hint">Use a <strong>raw integer count matrix from bulk RNA-seq</strong> (normalized values such as TPM/FPKM/CPM, microarray intensities, and sparse scRNA-seq matrices are not supported). Put Gene ID in the first column and sample names in all remaining columns.</p>
-        <input id="countFile" type="file" accept=".csv,.tsv,.txt,.gz,text/csv,text/tab-separated-values,text/plain">
+        <div class="file-upload-control">
+          <input id="countFile" class="sr-only" type="file" accept=".csv,.tsv,.txt,.gz,text/csv,text/tab-separated-values,text/plain">
+          <label for="countFile" class="file-upload-button">Choose file</label>
+        </div>
         <div class="example-actions">
           <button id="showExampleMatrix" type="button">Show example</button>
           <button id="downloadExampleMatrix" type="button">Download example CSV</button>
